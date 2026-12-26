@@ -24,6 +24,14 @@
       <p class="tagline">Short, gentle meditation for restless minds</p>
     </header>
 
+    <section aria-labelledby="h-mood">
+      <h2 id="h-mood" class="step">How is your mind right now?</h2>
+      <div id="moods" class="moods"></div>
+      <p class="hint">One tap starts a short practice. Nothing else to decide.</p>
+    </section>
+
+    <details id="chooser" class="chooser">
+    <summary>Choose practice, time and sound</summary>
     <section aria-labelledby="h-practice">
       <h2 id="h-practice" class="step"><span>1</span> Choose a practice</h2>
       <div id="practices" class="practices" role="radiogroup" aria-labelledby="h-practice"></div>
@@ -49,7 +57,9 @@
       <p class="hint">Tap one to hear a short preview.</p>
     </section>
 
-    <button id="begin" class="begin" type="button">Begin</button>
+    </details>
+
+    <button id="begin" class="begin begin-home" type="button">Begin<small id="begin-what"></small></button>
 
     <details class="settings">
       <summary>More settings</summary>
@@ -117,7 +127,8 @@
     <p id="done-summary" class="summary"></p>
     <p id="done-note" class="note"></p>
     <div class="done-actions">
-      <button id="again" type="button" class="begin">Again</button>
+      <button id="more" type="button" class="begin">One more minute</button>
+      <button id="again" type="button" class="link">Repeat the session</button>
       <button id="home-btn" type="button" class="link">Back to start</button>
     </div>
   </main>
