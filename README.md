@@ -27,6 +27,9 @@ The meditation screen looks the same whatever you choose.
 
 ## Built for ADHD
 
+- **One-tap start.** Tap how your mind feels (Restless, Racing thoughts, Overwhelmed, Need to focus) and a fitting short practice begins. The full list of practices, times and sounds is one tap away when you want it.
+- **One more minute.** At the end you can add a single minute instead of deciding on another full session.
+- **No streak to break.** You see how many of the last 7 days you practised, so a missed day never resets anything.
 - **"I drifted" tap.** Tap anywhere (or press Space) when you notice your mind wandered. You get a soft chime and a ripple, and at the end you see how many times you *came back*. Each return counts as a rep for your attention.
 - **Gentle check-in bell** (every 30 s, 1 min or 2 min) with a short, non-judgemental prompt, to catch you before a long drift.
 - **One visual anchor.** A breathing circle (or a flame) and nothing else. Controls fade away after a few seconds.
@@ -36,7 +39,7 @@ The meditation screen looks the same whatever you choose.
 - **Breath guide tone** (optional, off by default): a soft hum that rises while you breathe in and falls while you breathe out, so you can keep your eyes closed.
 - **Vibration cues** on phones (optional).
 - A 5-second settle-in, singing-bowl bells at the start and end, and the screen stays awake (Wake Lock).
-- Remembers your choices, and shows today's minutes and your streak. Everything is stored only in your browser.
+- Remembers your choices, and shows today's minutes and your last 7 days. Everything is stored only in your browser.
 
 Keyboard: `Space` = I'm back · `P` = pause/resume · `Esc` = end.
 

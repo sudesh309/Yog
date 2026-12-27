@@ -74,6 +74,20 @@ button, select, input { font: inherit; color: inherit; }
   background: var(--accent-soft); color: var(--accent); font-size: 0.85rem;
 }
 
+.moods { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+.mood {
+  display: flex; flex-direction: column; gap: 0.25rem;
+  min-height: 5rem; padding: 0.9rem 1rem; text-align: left;
+  background: var(--bg-2); border: 1.5px solid var(--line); border-radius: var(--radius);
+  cursor: pointer;
+}
+.mood:active { border-color: var(--accent); background: var(--accent-soft); }
+.mood .feel { font-weight: 600; }
+.mood .what { color: var(--muted); font-size: 0.85rem; }
+
+.chooser > summary { cursor: pointer; color: var(--muted); }
+.chooser > section { margin-top: 1.4rem; }
+
 .practices { display: grid; gap: 0.6rem; }
 
 .practice {
@@ -136,6 +150,9 @@ button, select, input { font: inherit; color: inherit; }
   cursor: pointer;
   box-shadow: 0 6px 24px var(--accent-soft);
 }
+/* Always in reach, however far the choices scroll. */
+.begin-home { position: sticky; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 1; }
+.begin small { display: block; margin-top: 0.1rem; font-size: 0.8rem; font-weight: 500; letter-spacing: 0; }
 .begin:active { transform: scale(0.98); }
 
 .settings { border-top: 1px solid var(--line); padding-top: 1rem; }

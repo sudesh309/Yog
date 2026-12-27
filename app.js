@@ -78,6 +78,14 @@
     },
   ];
 
+  // One-tap starts: picking a feeling is easier than picking a technique.
+  const MOODS = [
+    ['Restless', 'bhramari'],
+    ['Racing thoughts', 'anapana'],
+    ['Overwhelmed', 'bowl'],
+    ['Need to focus', 'sama'],
+  ];
+
   const SOUNDS = [
     ['none', 'Silence'],
     ['tanpura', 'Tanpura'],
@@ -93,12 +101,13 @@
   const ORB_MAX = 1;
   const LIMITS = { in: [2, 15], out: [2, 20], hold: [0, 15], interval: [8, 60], closedPct: [10, 60], minutes: [1, 120] };
 
-  const CHECKIN_CUES = [
-    'Where is your attention right now? Gently come back to the breath.',
+  // Prompts name the anchor of the practice in progress.
+  const checkinCues = (anchor) => [
+    `Where is your attention right now? Gently come back to ${anchor}.`,
     'Notice. No judgement. Return.',
     'If you drifted, that’s okay. Coming back is the practice.',
-    'Soften your jaw and shoulders. Back to the breath.',
-    'Just this breath. Nothing else to do.',
+    `Soften your jaw and shoulders. Back to ${anchor}.`,
+    `Just ${anchor}. Nothing else to do.`,
   ];
 
   // ───────────────────────── Storage ─────────────────────────
@@ -124,7 +133,7 @@
   if (!SOUNDS.some(([v]) => v === settings.ambient)) settings.ambient = 'none'; // e.g. the removed sitar + flute duet
   // v3: the breath guide tone became opt-in because its constant hum sounded like a drone in every practice.
   if ((settings.v || 0) < 3) { settings.breathTone = false; settings.v = 3; store.set('yog.settings', settings); }
-  const saveSettings = () => store.set('yog.settings', settings);
+  const saveSettings = () => { store.set('yog.settings', settings); renderChoice(); };
 
   const clamp = (v, [lo, hi]) => Math.min(hi, Math.max(lo, v));
   const custom = (p) => settings.custom[p.id] || (settings.custom[p.id] = {});
@@ -718,6 +727,18 @@
     changed();
   }
 
+  // Shows what Begin will start, and what each one-tap mood will start.
+  function renderChoice() {
+    const p = current();
+    const parts = [p.name, `${durationFor(p)} min`];
+    if (settings.ambient !== 'none') parts.push(SOUNDS.find(([v]) => v === settings.ambient)[1]);
+    $('begin-what').textContent = parts.join(' · ');
+    MOODS.forEach(([, id], i) => {
+      const what = $('moods').children[i]?.querySelector('.what');
+      if (what) what.textContent = `${practiceById(id).name} · ${durationFor(practiceById(id))} min`;
+    });
+  }
+
   function onPracticeChange() {
     customMode = !DURATIONS.includes(durationFor(current()));
     updateDurations();
@@ -732,7 +753,24 @@
   }
 
   function buildHome() {
-    radioGroup(
+    let updatePractices = () => {};
+    for (const [feel, id] of MOODS) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'mood';
+      b.innerHTML = '<span class="feel"></span><span class="what"></span>';
+      b.querySelector('.feel').textContent = feel;
+      b.addEventListener('click', () => {
+        settings.practice = id;
+        saveSettings();
+        updatePractices();
+        onPracticeChange();
+        startSession();
+      });
+      $('moods').appendChild(b);
+    }
+
+    updatePractices = radioGroup(
       $('practices'),
       PRACTICES.map((p) => ({
         value: p.id,
@@ -832,8 +870,9 @@
     });
 
     $('test-sound').addEventListener('click', () => sound.bell(0, 196, 0.9));
-    $('begin').addEventListener('click', startSession);
-    $('again').addEventListener('click', startSession);
+    $('begin').addEventListener('click', () => startSession());
+    $('again').addEventListener('click', () => startSession());
+    $('more').addEventListener('click', () => startSession(1));
     $('home-btn').addEventListener('click', () => { show('home'); renderStats(); $('begin').focus(); });
 
     onPracticeChange();
@@ -847,22 +886,22 @@
     store.set('yog.history', history.slice(-1000));
   }
 
-  function streakDays(history) {
+  // Days practised out of the last 7. Unlike a streak, one missed day never resets it.
+  function recentDays(history) {
     const days = new Set(history.map((h) => h.d));
     const d = new Date();
-    if (!days.has(dayKey(d))) d.setDate(d.getDate() - 1); // streak still alive if you practised yesterday
-    let streak = 0;
-    while (days.has(dayKey(d))) { streak++; d.setDate(d.getDate() - 1); }
-    return streak;
+    let n = 0;
+    for (let i = 0; i < 7; i++) { if (days.has(dayKey(d))) n++; d.setDate(d.getDate() - 1); }
+    return n;
   }
 
   function renderStats() {
     const history = store.get('yog.history', []);
     if (!history.length) { $('stats').textContent = ''; return; }
     const today = history.filter((h) => h.d === dayKey()).reduce((a, h) => a + h.s, 0);
-    const streak = streakDays(history);
+    const recent = recentDays(history);
     const parts = [`Today: ${Math.round(today / 60)} min`];
-    if (streak > 1) parts.push(`${streak}-day streak`);
+    if (recent) parts.push(`${recent} of the last 7 days`);
     parts.push(`${history.length} session${history.length === 1 ? '' : 's'} total`);
     $('stats').textContent = parts.join(' · ');
   }
@@ -872,7 +911,8 @@
   let S = null; // current session state
   const RING_C = 2 * Math.PI * 94;
 
-  function startSession() {
+  // `minutes` overrides the saved duration for this session only ("One more minute").
+  function startSession(minutes) {
     const practice = current();
     clearTimeout(previewTimer);
     sound.ensure();
@@ -888,7 +928,7 @@
       interval: practice.mode === 'bowl' ? intervalFor(practice) : 0,
       closedAt: practice.mode === 'gaze' ? 1 - closedPctFor(practice) / 100 : 1,
       bowlVibrate: bowlVibrateFor(practice),
-      total: durationFor(practice) * 60,
+      total: (minutes ?? durationFor(practice)) * 60,
       createdAt: now(),
       startAt: null,         // when the main timer began (after settling)
       pausedAt: null,
@@ -1047,7 +1087,8 @@
       if (n > S.lastCheckin) {
         S.lastCheckin = n;
         sound.bell(0, 293.7, 0.35);
-        showCue(CHECKIN_CUES[(n - 1) % CHECKIN_CUES.length], 7000);
+        const cues = checkinCues(S.mode === 'gaze' ? (S.eyesClosed ? 'the flame within' : 'the flame') : 'this breath');
+        showCue(cues[(n - 1) % cues.length], 7000);
       }
     }
   }
@@ -1133,7 +1174,7 @@
 
     show('done');
     renderStats();
-    $('again').focus();
+    $('more').focus();
   }
 
   // Mark a "came back" moment: the core ADHD-friendly interaction.
